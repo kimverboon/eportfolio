@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kims ePortfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg1:#f7f1e3;--bg2:#e9dcc0;--ink:#2d3a3a;--muted:#6b7570;--card:#fbf7ec;--line:#d9ccae;--accent:#1f6f78;--pin:#d62828;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2a2620;--bg2:#1c1914;--ink:#efe6d2;--muted:#b3a98f;--card:#322d25;--line:#4b4435;--accent:#6fc2b4}}
+:root[data-theme="dark"]{--bg1:#2a2620;--bg2:#1c1914;--ink:#efe6d2;--muted:#b3a98f;--card:#322d25;--line:#4b4435;--accent:#6fc2b4}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 90% at 50% 0%,var(--bg1),var(--bg2));color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas.drag{cursor:grabbing}
+header{position:fixed;top:0;left:0;right:0;padding:calc(22px + env(safe-area-inset-top,0px)) 20px 0;text-align:center;pointer-events:none}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:Fraunces,Georgia,serif;font-size:clamp(30px,5.5vw,56px);margin:6px 0 4px;font-weight:700}
+.sub{font-family:Inter,system-ui,sans-serif;color:var(--muted);font-size:clamp(14px,1.6vw,17px);margin:0}
+.header-logos{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;display:flex;align-items:center;justify-content:center;gap:clamp(12px,1.8vw,22px);height:42px;padding:5px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 4px 16px rgba(0,0,0,.18);pointer-events:none}
+.header-logos img{display:block;width:auto;max-height:30px;object-fit:contain}
+.header-logos .eu-logo{max-width:110px}
+.header-logos .uni-logo{max-width:135px}
+.header-logos .ubs-logo{max-width:88px}
+nav{position:fixed;top:calc(150px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 16px;z-index:4}
+nav button{font:500 15px Inter,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:99px;cursor:pointer}
+nav button:hover{border-color:var(--accent);color:var(--accent)}
+.hint{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;letter-spacing:.08em;color:#f4efe0;text-shadow:0 1px 6px rgba(0,0,0,.45);pointer-events:none}
+.pin{position:fixed;left:0;top:0;border:0;background:none;padding:0;cursor:pointer;transform-origin:50% 100%;will-change:transform;z-index:3}
+.pin svg{width:46px;height:62px;display:block;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));transition:transform .2s}
+.pin:hover svg,.pin:focus-visible svg{transform:scale(1.18) translateY(-3px)}
+.pin::after{content:"";position:absolute;left:50%;bottom:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid var(--pin);animation:pulse 2s infinite;opacity:0}
+@keyframes pulse{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+.satellite-hit{position:fixed;left:0;top:0;width:96px;height:112px;padding:0;border:0;background:transparent;cursor:pointer;opacity:0;pointer-events:none;z-index:2;transition:none}
+.satellite-hit:focus-visible{outline:2px solid #fff4e0;outline-offset:2px;border-radius:50%}
+#orbit-status{position:fixed;top:calc(194px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);max-width:min(320px,calc(100vw - 24px));padding:5px 8px;border-radius:8px;background:rgba(20,30,30,.48);color:#fff7df;font-size:10px;text-align:center;z-index:4;pointer-events:none}
+#orbit-status[data-state="error"]{color:#ffd2c9}
+#satellite-cloud{position:fixed;left:0;top:0;width:min(320px,calc(100vw - 28px));padding:15px 18px 14px;border:1px solid #e6e2d9;border-radius:16px;background:#fff;color:#2d3a3a;box-shadow:0 8px 28px rgba(0,0,0,.25);z-index:5;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease}
+#satellite-cloud.visible{opacity:1;visibility:visible;pointer-events:auto}
+#satellite-cloud::after{content:"";position:absolute;left:var(--arrow-x,50%);bottom:-10px;transform:translateX(-50%);border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+#satellite-cloud.below::after{top:-10px;bottom:auto;border:10px solid transparent;border-bottom-color:#fff;border-top:0}
+#satellite-cloud-close{position:absolute;top:8px;right:8px;width:26px;height:26px;border:0;border-radius:50%;background:#f1f0ec;color:#4b5553;font:500 17px Inter,sans-serif;cursor:pointer}
+#satellite-content{padding-right:18px}
+#satellite-content .tag{color:#1f6f78;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+#satellite-content h2{font-family:Fraunces,Georgia,serif;font-size:22px;margin:4px 0 8px;color:#2d3a3a}
+#satellite-content p{margin:7px 0 0;line-height:1.4;color:#2d3a3a;font-size:14px}
+#satellite-content .m{color:#68716e;font-size:11px}
+#veil{position:fixed;inset:0;background:rgba(40,32,20,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:5}
+#panel{position:fixed;left:50%;bottom:0;width:min(760px,100%);max-height:84vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:28px 28px calc(30px + env(safe-area-inset-bottom,0px));transform:translate(-50%,105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:6;box-shadow:0 -12px 50px rgba(0,0,0,.3);scrollbar-color:var(--line) var(--card);scrollbar-width:thin}
+#panel::-webkit-scrollbar{width:14px}
+#panel::-webkit-scrollbar-track{background:var(--card);border-radius:99px;margin-block:16px}
+#panel::-webkit-scrollbar-thumb{background:var(--line);border:4px solid var(--card);border-radius:99px}
+#panel::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+body.open #panel{transform:translate(-50%,0)}
+body.open #veil{opacity:1;pointer-events:auto}
+#close{position:sticky;top:0;float:right;border:1px solid var(--line);background:var(--bg1);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer}
+#panel h2{font-family:Fraunces,Georgia,serif;font-size:32px;margin:0 0 4px}
+#panel .tag{color:var(--accent);font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+#panel .about-photo{display:block;width:132px;height:132px;object-fit:cover;border:3px solid var(--line);border-radius:50%;margin:12px auto 18px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#panel h3{font-size:16px;margin:22px 0 2px}
+#panel p,#panel li{line-height:1.6;color:var(--ink)}
+#panel .m{color:var(--muted);font-size:13px;margin:0}
+#panel ul{padding-left:20px}
+#panel a{color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0!important;list-style:none}
+.chips li{background:var(--bg2);border-radius:99px;padding:3px 11px;font-size:12px}
+.project-list{display:grid;gap:18px;margin-top:18px}
+.project-card{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--bg1)}
+.project-card h3{margin:0 0 6px!important;font-family:Fraunces,Georgia,serif;font-size:21px}
+.project-card p{margin:0 0 12px}
+.project-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin:12px 0}
+.project-gallery img{display:block;width:100%;height:190px;object-fit:contain;background:var(--bg2);border-radius:10px}
+.project-gallery img.certificate{height:auto;max-height:300px;object-fit:contain}
+@media(max-width:480px){.project-card{padding:12px}.project-gallery img{height:160px}}
+@media(max-width:480px){.header-logos{bottom:calc(78px + env(safe-area-inset-bottom,0px));height:38px;gap:10px;padding:4px 8px}.header-logos img{max-height:26px}.header-logos .eu-logo{max-width:96px}.header-logos .uni-logo{max-width:110px}.header-logos .ubs-logo{max-width:72px}}
+@media(max-width:600px){#orbit-status{top:calc(235px + env(safe-area-inset-top,0px))}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Copernicus Master in Digital Earth</div><h1>Kim Verboon</h1><p class="sub">"My ambition is to contribute to AI in the field of Earth Observation."</p></header>
+<nav id="nav" aria-label="Sections"></nav>
+<canvas id="c" aria-label="Interactive globe with ESA Copernicus Sentinel satellites. Drag to rotate."></canvas>
+<div id="pins"></div>
+<div id="satellites" role="group" aria-label="Copernicus Sentinel satellites"></div>
+<div id="orbit-status" role="status" aria-live="polite">Loading current Sentinel positions…</div>
+<aside id="satellite-cloud" role="dialog" aria-modal="false" aria-label="Sentinel current position">
+<button id="satellite-cloud-close" aria-label="Close satellite message">×</button><div id="satellite-content"></div>
+</aside>
+<div class="hint">DRAG TO ROTATE · CLICK A RED PIN OR SATELLITE TO EXPLORE</div>
+<div class="header-logos" aria-label="Programme and university logos"><img class="eu-logo" src="logos/Erasumus_co-funded_logo.jpg" alt="Erasmus+ co-funded by the European Union"><img class="uni-logo" src="logos/uni_salzburg_logo.png" alt="University of Salzburg"><img class="ubs-logo" src="logos/ubs_logo.png" alt="Université Bretagne Sud"></div>
+<div id="veil"></div>
+<aside id="panel" role="dialog" aria-modal="true" aria-live="polite"><button id="close" aria-label="Close">×</button><div id="content"></div></aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/satellite.js@6.0.1/dist/satellite.min.js"></script>
+<script>
+const SECTIONS=[
+{id:"about",label:"About me",lon:12,lat:48,html:`<div class="tag">Europe</div><img class="about-photo" src="profile-photo.png" alt="Portrait of Kim Verboon"><h2>About me</h2><p>
+  After completing my BSc in Artificial Intelligence at Tilburg University, I followed EO training at ESA and Geoversity to explore the use of AI in the field of Earth Observation.
+  Now, I am pursuing the Erasmus Mundus Copernicus Master in Digital Earth, where I am further developing my skills in AI and EO.
+  </p><h3>What I’m interested in</h3><ul class="chips"><li>Remote Sensing</li><li>UAV</li><li>Deep Learning</li><li>VR</li><li>Digital Twins</li><li>Python</li><li>Blender</li><li>Unity</li><li>PyToch</li><li>C++</li><li>JavaScript</li></ul>`},
+{id:"education",label:"Education",lon:-100,lat:40,html:`<div class="tag">North America</div><h2>Education</h2><h3>Copernicus Master in Digital Earth (Erasmus Mundus)</h3><p class="m">01/10/2026 – Current · Paris Lodron University of Salzburg · Salzburg, Austria</p><h3>ESA Academy Disruptive Innovation and Commercialisation in Earth Observation</h3><p class="m">05/07/2026 – 09/07/2026 · European Space Agency · Transinne, Belgium</p><ul><li>Training focused on AI for Earth Observation and EO commercialisation at the -lab.</li><li>Worked in a multidisciplinary team to prototype an innovative EO application.</li></ul><h3>BSc Cognitive Science and Artificial Intelligence</h3><p class="m">31/08/2021 – 28/08/2025 · Tilburg University · Tilburg, Netherlands</p><h3>ESA Academy Robotics</h3><p class="m">25/10/2024 – 01/11/2024 · European Space Agency · Noordwijk, Netherlands</p><ul><li>Completed robotics training at the planetary robotics lab.</li><li>Programmed the locomotion of a 3D-printed robot and developed an object-detection algorithm.</li></ul><h3>CuriousU Summer Course: Robot Interaction Design Experience</h3><p class="m">14/08/2022 – 23/08/2022 · University of Twente · Enschede, Netherlands</p>`},
+{id:"experience",label:"Experience",lon:90,lat:42,html:`<div class="tag">Asia</div><h2>Experience</h2><h3>Research Assistant</h3><p class="m">29/10/2026 – Current · Landscape Lab, Paris Lodron University of Salzburg · Salzburg, Austria</p><ul><li>Annotated UAV imagery of deceased white storks near power lines.</li><li>Assist in developing YOLO and Faster R-CNN models to identify hotspots for bird mortality caused by power lines.</li></ul><h3>Working Student AI</h3><p class="m">01/09/2025 – 01/07/2026 · Bunchmark · Amsterdam, Netherlands</p><ul><li>Developed AI-driven workflows to support HR processes.</li><li>Created and optimized Microsoft Power Automate workflows and ChatGPT agents for HR task automation.</li><li>Set up an AI literacy programme and collaborated on AI innovation projects.</li></ul><h3>Working Student AI</h3><p class="m">07/05/2024 – 21/09/2026 · Montae & Partners · Rijswijk, Netherlands</p><ul><li>Researched AI solutions for pension funds and analyzed long-term sickness data.</li><li>Conducted AI risk assessments and helped implement an AI meeting assistant.</li><li>Developed Power Automate flows and Copilot agents.</li></ul><h3>VR Research Assistant</h3><p class="m">11/12/2023 – 15/03/2024 · Tilburg University · Tilburg, Netherlands</p><ul><li>Conducted experiments using multisensory virtual reality.</li><li>Created Blender objects for Unity environments and co-authored a research paper.</li></ul><h3>VR Intern</h3><p class="m">28/08/2023 – 15/01/2024 · Tilburg University · Tilburg, Netherlands</p><ul><li>Created a virtual reality memory-training application using the Method of Loci strategy.</li><li>Gained experience designing and conducting an experiment and collaborating with a research team.</li></ul><h3>AR Research Assistant</h3><p class="m">01/06/2023 – 01/09/2023 · Tilburg University · Tilburg, Netherlands</p><ul><li>Developed augmented-reality visualizations based on a 3D artwork and created Blender objects.</li><li>Presented the work at Tilburg University’s opening of the academic year.</li></ul>`},
+{id:"projects",label:"Projects",lon:20,lat:4,html:`<div class="tag">Selected work</div><h2>Projects</h2><div class="project-list">
+<article class="project-card"><h3>Flood detection and DLR flood-mask comparison</h3><p>Mapped flood extent from Sentinel-1 imagery, processing the data in SNAP and ArcGIS Pro. Compared the resulting flood masks with the DLR reference mask to examine where the mapped extents agree and differ.</p><div class="project-gallery"><img src="projects/comparison_VV.jpg" alt="Sentinel-1 flood detection comparison with mapped flood extent"><img src="projects/comparison_zoom_DLR.jpg" alt="Zoomed comparison of flood masks and DLR reference"></div><ul class="chips"><li>Sentinel-1</li><li>SNAP</li><li>ArcGIS Pro</li><li>DLR flood mask</li></ul></article>
+<article class="project-card"><h3>LiDAR forest-growth time series in 3D</h3><p>Explored how LiDAR-derived tree measurements can be presented as a forest-growth timeline. Built a Three.js visualisation prototype for inspecting individual trees and their changing 3D form, with an immersive/VR-oriented experience in mind.</p><div class="project-gallery"><img src="projects/LiDAR growth time series VR application.png" alt="Three-dimensional forest growth timeline visualisation"></div><ul class="chips"><li>LiDAR</li><li>Time series</li><li>Three.js</li><li>3D visualisation</li><li>VR</li></ul></article>
+<article class="project-card"><h3>Coastlines and data cubes with Digital Earth Africa</h3><p>Completed Digital Earth Africa’s Coastlines training and explored how data-cube workflows can support analysis of coastal change and Earth observation data.</p><div class="project-gallery"><img class="certificate" src="projects/digital_earth_africa_coastlines_certificate.png" alt="Digital Earth Africa Coastlines course completion certificate"><img src="projects/map.png" alt="Map showing coastline positions across multiple years"></div><ul class="chips"><li>Digital Earth Africa</li><li>Data cubes</li><li>Coastlines</li><li>Earth observation</li></ul></article>
+<article class="project-card"><h3>Image segmentation and object-based classification</h3><p>Compared multi-resolution segmentation in eCognition with the Mean Shift segmentation workflow in ArcGIS Pro. Also explored supervised classification of image objects in eCognition.</p><div class="project-gallery"><img src="projects/segmentation_ecognition_multiresolution.png" alt="Image objects produced with eCognition multi-resolution segmentation"><img src="projects/segmentation_arcgis_pro_meanshift.png" alt="Image segmentation result from ArcGIS Pro Mean Shift"><img src="projects/supervised_classification_ecognition.png" alt="Supervised classification of image objects in eCognition"></div><ul class="chips"><li>eCognition</li><li>Multi-resolution segmentation</li><li>ArcGIS Pro</li><li>Mean Shift</li><li>Object-based classification</li></ul></article>
+</div>`},
+{id:"contact",label:"Contact me!",lon:134,lat:-25,html:`<div class="tag">Oceania</div><h2>Let’s talk!</h2><p>Open to collaborations in AI and EO projects, summer internships and research.</p><ul><li>Email: <a href="mailto:kim.verboon@stud.plus.ac.at">kim.verboon@stud.plus.ac.at</a></li><li>LinkedIn: <a href="#contact">www.linkedin.com/in/kim-verboon</a></li><li>GitHub: <a href="#contact">https://github.com/kimverboon</a></li></ul>`}];
+// coarse continent outlines [lon,lat]
+let LAND=[
+[[-168,66],[-130,70],[-95,72],[-78,72],[-62,58],[-53,47],[-70,42],[-76,35],[-81,25],[-90,29],[-97,26],[-96,19],[-88,16],[-83,10],[-77,8],[-86,11],[-95,16],[-105,20],[-112,29],[-117,32],[-124,40],[-125,49],[-135,58],[-152,59],[-165,60]],
+[[-55,60],[-45,60],[-20,70],[-20,82],[-60,82],[-73,78],[-55,70]],
+[[-77,8],[-62,11],[-50,2],[-35,-6],[-39,-15],[-48,-26],[-58,-38],[-65,-42],[-68,-52],[-73,-52],[-74,-40],[-71,-20],[-81,-6],[-79,2]],
+[[-17,21],[-10,35],[10,37],[32,31],[34,28],[43,12],[51,12],[40,-2],[40,-15],[35,-24],[30,-34],[19,-35],[12,-17],[13,-6],[9,4],[-8,4],[-17,14]],
+[[-9,37],[-9,43],[-1,46],[-4,48],[2,51],[8,54],[9,57],[12,56],[18,60],[22,66],[30,70],[45,68],[70,73],[100,78],[140,73],[170,70],[180,68],[180,65],[160,60],[155,51],[142,53],[140,45],[130,42],[127,35],[122,40],[120,30],[110,20],[106,10],[100,13],[104,1],[98,8],[92,22],[80,14],[77,8],[72,20],[67,25],[57,25],[59,22],[52,16],[43,12],[35,28],[32,31],[36,36],[27,37],[24,40],[22,37],[19,42],[12,44],[16,38],[9,44],[3,43],[-1,37]],
+[[-5,50],[2,51],[-2,58],[-6,58]],
+[[114,-22],[122,-18],[130,-12],[137,-12],[142,-11],[146,-19],[153,-26],[150,-37],[141,-38],[135,-34],[115,-34]],
+[[109,2],[117,7],[119,1],[116,-4],[110,-3]],
+[[44,-25],[50,-15],[49,-12],[44,-17]],
+[[130,31],[141,41],[142,45],[137,36]],
+[[-180,-70],[-120,-73],[-60,-70],[0,-70],[60,-68],[120,-66],[180,-70],[180,-90],[-180,-90]]
+].map(c=>{const f={type:"Polygon",coordinates:[c.concat([c[0]])]};if(d3.geoArea(f)>2*Math.PI)f.coordinates[0].reverse();return f});
+fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson")
+ .then(response=>{if(!response.ok)throw new Error(`Land data request failed: ${response.status}`);return response.json()})
+ .then(data=>{if(!Array.isArray(data.features)||!data.features.length)throw new Error("Land data is empty");LAND=data.features})
+ .catch(error=>console.error("Could not load detailed land outlines:",error));
+
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+const proj=d3.geoOrthographic().clipAngle(90).precision(.4);
+const path=d3.geoPath(proj,ctx),grat=d3.geoGraticule10();
+let W,H,R,CX,CY,rot=[-10,-18],dragging=false,last,moved=0,tween=null,idle=true;
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+CX=W/2;
+if(W<=600){const top=270,bottom=H-126,available=Math.max(0,bottom-top);R=Math.min(W*.46,available*.46);CY=top+available/2}
+else{R=Math.min(W*.5,H*.82);CY=H+R*.24+18}
+proj.scale(R).translate([CX,CY])}
+addEventListener("resize",size);size();
+
+const pinsEl=document.getElementById("pins"),navEl=document.getElementById("nav");
+const satellitesEl=document.getElementById("satellites"),orbitStatusEl=document.getElementById("orbit-status");
+const satelliteCloudEl=document.getElementById("satellite-cloud"),satelliteContentEl=document.getElementById("satellite-content");
+const PIN=`<svg viewBox="0 0 46 62"><path d="M23 61C23 61 3 38 3 22A20 20 0 0 1 43 22C43 38 23 61 23 61Z" fill="#d62828" stroke="#8f1414" stroke-width="2"/><circle cx="23" cy="22" r="8" fill="#fff4e0"/></svg>`;
+const SATELLITE_CATALOG=[
+ {id:62261,label:"Sentinel-1C",shortLabel:"S1C",shape:"sar"},
+ {id:66315,label:"Sentinel-1D",shortLabel:"S1D",shape:"sar"},
+ {id:40697,label:"Sentinel-2A",shortLabel:"S2A",shape:"optical"},
+ {id:42063,label:"Sentinel-2B",shortLabel:"S2B",shape:"optical"},
+ {id:60989,label:"Sentinel-2C",shortLabel:"S2C",shape:"optical"},
+ {id:41335,label:"Sentinel-3A",shortLabel:"S3A",shape:"ocean"},
+ {id:43437,label:"Sentinel-3B",shortLabel:"S3B",shape:"ocean"},
+ {id:100690,label:"Sentinel-3C",shortLabel:"S3C",shape:"ocean"},
+ {id:42969,label:"Sentinel-5P",shortLabel:"S5P",shape:"atmosphere"},
+ {id:46984,label:"Sentinel-6A",shortLabel:"S6A",shape:"altimetry"},
+ {id:66514,label:"Sentinel-6B",shortLabel:"S6B",shape:"altimetry"}
+];
+// Retired Sentinel-1A and -1B are excluded from the active spacecraft list.
+let SATELLITES=[],activeSatellite=null,lastPositionUpdate=0,lastHitboxUpdate=0,lastSuccessfulOrbitMessage="";
+SECTIONS.forEach(s=>{
+ const b=document.createElement("button");b.className="pin";b.innerHTML=PIN;b.setAttribute("aria-label",s.label);
+ b.onclick=()=>openSection(s);pinsEl.appendChild(b);s.el=b;
+ const n=document.createElement("button");n.textContent=s.label;n.onclick=()=>openSection(s);navEl.appendChild(n);
+});
+
+function flyTo(s,done){const a=rot.slice(),b=[-s.lon,Math.max(-45,Math.min(10,-s.lat*.5-4))];
+ const ix=d3.interpolateNumber(a[0],a[0]+((((b[0]-a[0])%360)+540)%360-180)),iy=d3.interpolateNumber(a[1],b[1]);
+ tween={t0:performance.now(),dur:900,ix,iy,done}}
+function openSection(s){closeSatelliteCloud();document.getElementById("content").innerHTML=s.html;
+ flyTo(s,()=>{});document.body.classList.add("open");document.getElementById("panel").scrollTop=0}
+function formatCoordinate(value,positive,negative){return `${Math.abs(value).toFixed(3)}° ${value>=0?positive:negative}`}
+function propagatePosition(s,date){
+ const state=satellite.propagate(s.record,date);
+ if(!state?.position)throw new Error(`SGP4 could not propagate ${s.label} (error ${s.record.error}).`);
+ const geodetic=satellite.eciToGeodetic(state.position,satellite.gstime(date));
+ const position={lon:satellite.degreesLong(geodetic.longitude),lat:satellite.degreesLat(geodetic.latitude),altitudeKm:geodetic.height};
+ if(!Number.isFinite(position.lon)||!Number.isFinite(position.lat)||!Number.isFinite(position.altitudeKm))
+  throw new Error(`SGP4 returned invalid coordinates for ${s.label}.`);
+ return position;
+}
+function renderSatelliteCloud(s,position){
+ const epoch=new Date(s.epoch).toLocaleString("en-GB",{timeZone:"UTC",year:"numeric",month:"short",day:"2-digit",hour:"2-digit",minute:"2-digit",timeZoneName:"short"});
+ satelliteContentEl.innerHTML=`<div class="tag">Live estimated position</div><h2>${s.label}</h2><p>I am currently above ${formatCoordinate(position.lat,"N","S")}, ${formatCoordinate(position.lon,"E","W")}.</p><p>Altitude: approximately ${Math.round(position.altitudeKm)} km above Earth.</p><p class="m">Orbital elements dated ${epoch}; calculated from CelesTrak. This is an estimate, not onboard GPS telemetry.</p>`;
+}
+function positionSatelliteCloud(x,y){
+ const width=satelliteCloudEl.offsetWidth,height=satelliteCloudEl.offsetHeight,margin=12,gap=18,belowGap=34;
+ const left=Math.max(margin,Math.min(W-width-margin,x-width/2));
+ let top=y-height-gap,below=false;
+ if(top<190&&y+height+belowGap<=H-margin){top=y+belowGap;below=true}
+ else if(top<margin)top=margin;
+ if(top+height>H-margin)top=Math.max(margin,H-height-margin);
+ satelliteCloudEl.style.left=`${left}px`;satelliteCloudEl.style.top=`${top}px`;
+ satelliteCloudEl.style.setProperty("--arrow-x",`${Math.max(20,Math.min(width-20,x-left))}px`);
+ satelliteCloudEl.classList.toggle("below",below);
+}
+function closeSatelliteCloud(restoreFocus=false){
+ const button=activeSatellite?.button;activeSatellite=null;satelliteCloudEl.classList.remove("visible");
+ if(restoreFocus)button?.focus();
+}
+function openSatellite(s){
+ try{
+  const position=propagatePosition(s,new Date());
+  s.position=position;activeSatellite=s;renderSatelliteCloud(s,position);
+  satelliteCloudEl.classList.add("visible");
+  const rect=s.button.getBoundingClientRect();positionSatelliteCloud(rect.left+rect.width/2,rect.top+rect.height/2);
+ }catch(error){
+  console.error(`Could not calculate the current position for ${s.label}:`,error);
+  activeSatellite=null;satelliteContentEl.innerHTML=`<div class="tag">Position unavailable</div><h2>${s.label}</h2><p>The current position could not be calculated. Please try again after the orbital data refreshes.</p>`;
+  satelliteCloudEl.classList.add("visible");
+  const rect=s.button.getBoundingClientRect();positionSatelliteCloud(rect.left+rect.width/2,rect.top+rect.height/2);
+ }
+}
+function createSatelliteButton(s){
+ const button=document.createElement("button");button.type="button";button.className="satellite-hit";
+ button.setAttribute("aria-label",`Show current location of ${s.label}`);button.title=`Show ${s.label} location`;
+ button.style.visibility="hidden";button.tabIndex=-1;
+ button.addEventListener("click",()=>openSatellite(s));s.button=button;satellitesEl.appendChild(button);
+}
+function updateSatellitePositions(){
+ const date=new Date(),failures=[];
+ SATELLITES.forEach(s=>{
+  try{s.position=propagatePosition(s,date);s.positionError=null}
+  catch(error){s.position=null;s.positionError=error.message;failures.push(s.label);console.error(`Could not update ${s.label} position:`,error)}
+ });
+ if(activeSatellite?.position)renderSatelliteCloud(activeSatellite,activeSatellite.position);
+ lastPositionUpdate=performance.now();
+ if(failures.length){
+  orbitStatusEl.dataset.state="position-error";orbitStatusEl.textContent=`Position unavailable for ${failures.join(", ")}.`;
+ }else if(orbitStatusEl.dataset.state==="position-error"&&lastSuccessfulOrbitMessage){
+  orbitStatusEl.dataset.state="ready";orbitStatusEl.textContent=lastSuccessfulOrbitMessage;
+ }
+ return failures.length===0;
+}
+async function loadSatelliteData(){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+ try{
+  const response=await fetch("https://celestrak.org/NORAD/elements/gp.php?NAME=Sentinel&FORMAT=json",{cache:"no-store",signal:controller.signal});
+  if(!response.ok)throw new Error(`CelesTrak returned HTTP ${response.status}.`);
+  const records=await response.json();
+  if(!Array.isArray(records))throw new Error("CelesTrak returned an invalid orbital data format.");
+  const byCatalogId=new Map(records.map(record=>[record.NORAD_CAT_ID,record]));
+  const next=SATELLITE_CATALOG.map(spec=>{
+   const omm=byCatalogId.get(spec.id);
+   if(!omm)throw new Error(`Current orbital elements are missing for ${spec.label}.`);
+   const record=satellite.json2satrec(omm);
+   if(!record)throw new Error(`Could not read orbital elements for ${spec.label}.`);
+   const epoch=new Date(omm.EPOCH);
+   if(!Number.isFinite(epoch.getTime()))throw new Error(`Invalid orbital epoch for ${spec.label}.`);
+   return {...spec,record,epoch,position:null,positionError:null};
+  });
+  SATELLITES.forEach(s=>s.button?.remove());SATELLITES=next;SATELLITES.forEach(createSatelliteButton);
+  const positionsReady=updateSatellitePositions();
+  const fetchedAt=new Date().toLocaleTimeString("en-GB",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",timeZoneName:"short"});
+  lastSuccessfulOrbitMessage=`Live positions · orbital data fetched ${fetchedAt}`;
+  if(positionsReady){orbitStatusEl.dataset.state="ready";orbitStatusEl.textContent=lastSuccessfulOrbitMessage}
+ }catch(error){
+  const message=controller.signal.aborted?"CelesTrak request timed out after 15 seconds.":error instanceof Error?error.message:String(error);
+  console.error("Could not load current Sentinel orbital data:",error);
+  orbitStatusEl.dataset.state="fetch-error";
+  orbitStatusEl.textContent=SATELLITES.length?`Live data refresh failed; showing previous positions. ${message}`:`Live Sentinel positions unavailable: ${message}`;
+ }finally{clearTimeout(timeout)}
+}
+function closeP(){document.body.classList.remove("open")}
+document.getElementById("close").onclick=closeP;document.getElementById("veil").onclick=closeP;
+document.getElementById("satellite-cloud-close").onclick=()=>closeSatelliteCloud(true);
+document.addEventListener("pointerdown",e=>{
+ if(activeSatellite&&!satelliteCloudEl.contains(e.target)&&!e.target.closest(".satellite-hit"))closeSatelliteCloud();
+});
+addEventListener("keydown",e=>{if(e.key==="Escape"){closeP();closeSatelliteCloud(true)}});
+
+cv.addEventListener("pointerdown",e=>{dragging=true;moved=0;last=[e.clientX,e.clientY];tween=null;cv.setPointerCapture(e.pointerId);cv.classList.add("drag")});
+cv.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];moved+=Math.abs(dx)+Math.abs(dy);
+ const k=90/R*1.1;rot[0]+=dx*k;rot[1]=Math.max(-60,Math.min(40,rot[1]-dy*k))});
+const up=()=>{dragging=false;cv.classList.remove("drag")};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+
+function drawSolarPanel(x,y,w,h){
+ ctx.fillStyle="#247b98";ctx.strokeStyle="#153b50";ctx.lineWidth=1;
+ ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);
+ ctx.beginPath();ctx.strokeStyle="rgba(223,244,246,.72)";ctx.lineWidth=.55;
+ for(let i=1;i<4;i++){const gx=x+w*i/4;ctx.moveTo(gx,y+1);ctx.lineTo(gx,y+h-1)}
+ ctx.moveTo(x+1,y+h/2);ctx.lineTo(x+w-1,y+h/2);ctx.stroke();
+}
+function drawBus(x,y,w=12,h=12){
+ ctx.fillStyle="#f1c36d";ctx.strokeStyle="#594b35";ctx.lineWidth=1;
+ ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);
+ ctx.fillStyle="rgba(255,255,255,.58)";ctx.fillRect(x+2,y+2,w-4,2);
+ ctx.strokeStyle="#a17d45";ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x+2,y+h-3);ctx.lineTo(x+w-2,y+h-3);ctx.stroke();
+}
+function drawLens(x,y,r){
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle="#183d51";ctx.fill();
+ ctx.lineWidth=.8;ctx.strokeStyle="#ead49c";ctx.stroke();
+ ctx.beginPath();ctx.arc(x-r*.28,y-r*.28,r*.27,0,Math.PI*2);ctx.fillStyle="#a8d7dc";ctx.fill();
+}
+function drawSatellite(x,y,angle,label,shape,scale){
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ ctx.scale(scale*1.3,scale*1.3);
+ ctx.shadowColor="rgba(0,0,0,.42)";ctx.shadowBlur=3;
+ ctx.strokeStyle="#b69a61";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(-24,0);ctx.stroke();
+ drawSolarPanel(-27,-5,14,10);
+ drawBus(-8,-6);
+ if(shape==="sar"){
+  ctx.strokeStyle="#b69a61";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(8,0);ctx.stroke();
+  ctx.fillStyle="#c9c4b5";ctx.strokeStyle="#5b594f";ctx.lineWidth=1;
+  ctx.fillRect(8,-10,25,20);ctx.strokeRect(8,-10,25,20);
+  ctx.beginPath();ctx.strokeStyle="#928d7c";ctx.lineWidth=.55;
+  for(let i=1;i<5;i++){const gx=8+25*i/5;ctx.moveTo(gx,-9);ctx.lineTo(gx,9)}
+  for(let i=1;i<4;i++){const gy=-10+20*i/4;ctx.moveTo(9,gy);ctx.lineTo(32,gy)}ctx.stroke();
+ }else if(shape==="optical"){
+  ctx.strokeStyle="#b69a61";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(8,0);ctx.stroke();
+  ctx.fillStyle="#ddd7c8";ctx.strokeStyle="#594b35";ctx.lineWidth=1;
+  ctx.fillRect(7,-5,10,10);ctx.strokeRect(7,-5,10,10);drawLens(17,0,3.2);
+  ctx.beginPath();ctx.moveTo(-1,-6);ctx.lineTo(-1,-10);ctx.strokeStyle="#d7bb7f";ctx.lineWidth=1;ctx.stroke();
+ }else if(shape==="ocean"){
+  ctx.strokeStyle="#b69a61";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(8,0);ctx.stroke();
+  ctx.fillStyle="#d7d1c1";ctx.strokeStyle="#594b35";ctx.lineWidth=1;
+  ctx.fillRect(8,-7,17,14);ctx.strokeRect(8,-7,17,14);
+  drawLens(13,-2,2.4);drawLens(21,3,2.4);
+  ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(0,-11);ctx.strokeStyle="#d7bb7f";ctx.lineWidth=1;ctx.stroke();
+ }else if(shape==="atmosphere"){
+  ctx.strokeStyle="#b69a61";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(8,0);ctx.stroke();
+  ctx.fillStyle="#d9d4c7";ctx.strokeStyle="#594b35";ctx.lineWidth=1;
+  ctx.fillRect(8,-8,19,16);ctx.strokeRect(8,-8,19,16);
+  ctx.fillStyle="#476b76";ctx.fillRect(11,-5,13,10);
+  ctx.strokeStyle="#9fbaa9";ctx.lineWidth=.6;ctx.strokeRect(11,-5,13,10);
+  ctx.fillStyle="#f4c368";ctx.fillRect(14,-2,7,4);
+ }else if(shape==="altimetry"){
+  ctx.strokeStyle="#b69a61";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(9,0);ctx.stroke();
+  ctx.beginPath();ctx.arc(17,0,8,0,Math.PI*2);ctx.fillStyle="#d8d2c3";ctx.fill();ctx.strokeStyle="#594b35";ctx.lineWidth=1;ctx.stroke();
+  ctx.beginPath();ctx.arc(17,0,4.5,0,Math.PI*2);ctx.fillStyle="#486a77";ctx.fill();
+  ctx.beginPath();ctx.moveTo(16,-6);ctx.lineTo(18,6);ctx.strokeStyle="#a99f89";ctx.lineWidth=.7;ctx.stroke();
+ }
+ ctx.restore();
+ ctx.save();ctx.font="600 10px Inter,sans-serif";ctx.textAlign="center";ctx.textBaseline="top";
+ ctx.fillStyle="#fff7df";ctx.shadowColor="rgba(10,25,35,.9)";ctx.shadowBlur=4;ctx.fillText(label,x,y+46);ctx.restore();
+}
+function drawSatellites(now){
+ if(now-lastPositionUpdate>=1000)updateSatellitePositions();
+ const updateHitboxes=now-lastHitboxUpdate>=1000;
+ const camera=[-rot[0],-rot[1]];
+ SATELLITES.forEach(s=>{
+  if(!s.position||d3.geoDistance([s.position.lon,s.position.lat],camera)>=Math.PI/2){
+   if(activeSatellite===s)closeSatelliteCloud();
+   if(updateHitboxes){s.button.style.opacity=0;s.button.style.pointerEvents="none";s.button.style.visibility="hidden";s.button.tabIndex=-1}
+   return;
+  }
+  const point=proj([s.position.lon,s.position.lat]);
+  if(!Number.isFinite(point[0])||!Number.isFinite(point[1])){
+   if(activeSatellite===s)closeSatelliteCloud();
+   if(updateHitboxes){s.button.style.opacity=0;s.button.style.pointerEvents="none";s.button.style.visibility="hidden";s.button.tabIndex=-1}
+   return;
+  }
+  const altitudeScale=(6371+s.position.altitudeKm)/6371;
+  const x=CX+(point[0]-CX)*altitudeScale,y=CY+(point[1]-CY)*altitudeScale;
+  if(x<50||x>W-50||y<48||y>H-60){
+   if(activeSatellite===s)closeSatelliteCloud();
+   if(updateHitboxes){s.button.style.opacity=0;s.button.style.pointerEvents="none";s.button.style.visibility="hidden";s.button.tabIndex=-1}
+   return;
+  }
+  const scale=.75+.35*Math.cos(d3.geoDistance([s.position.lon,s.position.lat],camera));
+  drawSatellite(x,y,Math.PI/4,s.shortLabel,s.shape,scale);
+  if(updateHitboxes){s.button.style.opacity=1;s.button.style.pointerEvents="auto";s.button.style.visibility="visible";s.button.tabIndex=0;s.button.style.transform=`translate(${x-48}px,${y-48}px)`}
+  if(activeSatellite===s)positionSatelliteCloud(x,y);
+ });
+ if(updateHitboxes)lastHitboxUpdate=now;
+}
+function draw(now){
+ ctx.clearRect(0,0,W,H);
+ proj.rotate([rot[0],rot[1]]);
+ // soft ground shadow + atmosphere
+ let g=ctx.createRadialGradient(CX,CY,R*.98,CX,CY,R*1.12);g.addColorStop(0,"rgba(120,190,200,.55)");g.addColorStop(1,"rgba(120,190,200,0)");
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R*1.12,0,7);ctx.fill();
+ // ocean
+ g=ctx.createRadialGradient(CX-R*.3,CY-R*.45,R*.1,CX,CY,R);g.addColorStop(0,"#4aa3b8");g.addColorStop(.6,"#24798f");g.addColorStop(1,"#134a62");
+ ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill();
+ ctx.beginPath();path(grat);ctx.strokeStyle="rgba(255,255,255,.12)";ctx.lineWidth=.6;ctx.stroke();
+ // land
+ ctx.beginPath();LAND.forEach(f=>path(f));
+ g=ctx.createLinearGradient(0,CY-R,0,CY);g.addColorStop(0,"#7cc3a0");g.addColorStop(1,"#4b9a82");
+ ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="rgba(232,246,236,.75)";ctx.lineWidth=1.2;ctx.stroke();
+ // light/shade
+ g=ctx.createRadialGradient(CX-R*.35,CY-R*.5,R*.05,CX,CY,R*1.02);g.addColorStop(0,"rgba(255,255,255,.22)");g.addColorStop(.55,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(5,30,45,.38)");
+ ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill();
+ ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=1.5;ctx.stroke();
+ drawSatellites(now);
+ // pins
+ const c=[-rot[0],-rot[1]];
+ SECTIONS.forEach(s=>{const p=proj([s.lon,s.lat]),vis=d3.geoDistance([s.lon,s.lat],c)<1.38&&p[1]<H-8&&p[1]>130;
+  s.el.style.opacity=vis?1:0;s.el.style.pointerEvents=vis?"auto":"none";
+  const sc=.75+.35*Math.cos(d3.geoDistance([s.lon,s.lat],c));
+  s.el.style.transform=`translate(${p[0]-23}px,${p[1]-62}px) scale(${sc})`});
+}
+function frame(now){
+ if(tween){const t=Math.min(1,(now-tween.t0)/tween.dur),e=d3.easeCubicInOut(t);rot[0]=tween.ix(e);rot[1]=tween.iy(e);if(t>=1)tween=null}
+ else if(!dragging&&!document.body.classList.contains("open"))rot[0]+=.05;
+ draw(now);requestAnimationFrame(frame)}
+loadSatelliteData();setInterval(loadSatelliteData,30*60*1000);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
